@@ -1,7 +1,7 @@
 # Build from the repo root:  docker build -f api/Dockerfile -t cc-api .
 # Debian (glibc) base, not alpine: onnxruntime-node ships no musl binaries, and the
 # API embeds search queries with multilingual-e5-small in-process.
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS build
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY shared/package.json shared/
@@ -12,7 +12,7 @@ COPY shared shared
 COPY api api
 RUN npm run build -w shared && npm run build -w api
 
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS deps
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY shared/package.json shared/
@@ -29,7 +29,7 @@ COPY --from=build /app/api/dist api/dist
 ENV MODEL_CACHE_DIR=/app/models
 RUN cd api && node dist/embed/fetch-model.js
 
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 # The runtime never calls npm; its bundled deps (brace-expansion, pacote, sigstore, ...) only
 # add CVEs the Trivy gate in CI would flag. Remove them from the final image.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
